@@ -700,8 +700,6 @@ class C:
     OVERLAY_INK = "\033[38;2;240;246;247m"  # text and lines that must be read
     OVERLAY_INK_SOFT = "\033[38;2;240;246;247m"  # secondary text, an unchosen symbol
     OVERLAY_INK_FAINT = "\033[38;2;240;246;247m"  # rails, guides, hairlines
-    OVERLAY_INK_LEVEL = "\033[38;2;240;246;247m"  # fill of the device charge mark
-    OVERLAY_INK_FRAME = "\033[38;2;240;246;247m"  # outline of the device charge mark
     OVERLAY_SHADOW = "\033[38;2;0;0;0m"  # halo under text and hexes, shadow under a thing, foot of the screen
     OVERLAY_SHADOW_LIFTED = "\033[38;2;0;0;0m"  # shadow under a thing being dragged
     OVERLAY_CLEAR = "\033[38;2;0;0;0m"  # where a scrim fades out
