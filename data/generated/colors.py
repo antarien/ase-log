@@ -702,6 +702,9 @@ class C:
     DOMAIN_TIME_CHIP_ON = "\033[38;2;180;140;255m"  # a chosen forecast chip
     SAP_HELD = "\033[38;2;38;198;166m"  # birch sap standing in a bark vessel
     SAP_DROP = "\033[38;2;140;230;210m"  # a sap drop falling from the tap hole
+    DOMAIN_GROUND_FLAT_PLANE = "\033[38;2;27;138;58m"  # every micro node of the tile equally high: deep saturated green
+    DOMAIN_GROUND_FLAT_STEEP = "\033[38;2;179;38;30m"  # the slope reaches the friction angle, the soil slides: deep red
+    DOMAIN_GROUND_FLAT_GREY = "\033[38;2;111;111;111m"  # nothing can be levelled: rock, a mouth, a trunk, a root zone, a building
     OVERLAY_INK = "\033[38;2;240;246;247m"  # text and lines that must be read
     OVERLAY_INK_SOFT = "\033[38;2;240;246;247m"  # secondary text, an unchosen symbol
     OVERLAY_INK_FAINT = "\033[38;2;240;246;247m"  # rails, guides, hairlines
