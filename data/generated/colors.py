@@ -684,6 +684,7 @@ class C:
     RSM_PHASE_POST = "\033[38;2;127;214;194m"  # post-learning: run-out or relearn, the calm learning tone
     RSM_PHASE_REST = "\033[38;2;107;107;120m"  # rest: dormant entry, still and pale
     RSM_PHASE_LOCK = "\033[38;2;201;106;106m"  # lock: the entry is blocked, a muted refusal
+    RSM_GOAL_GOLD = "\033[38;2;255;208;103m"  # full practice and a new record: the gold of a goal reached
     SEASON_GLACIX = "\033[38;2;159;180;255m"  # GLACIX, LUNBREX 13 and 1 to 3: the sky's hue, the frozen flora
     SEASON_SALTATRIX = "\033[38;2;165;214;90m"  # SALTATRIX, LUNBREX 4 to 6: the hue of life, the flush of leaves
     SEASON_IGNIX = "\033[38;2;255;122;69m"  # IGNIX, LUNBREX 7 to 9: the hue of the cut, the full light
