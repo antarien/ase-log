@@ -13,7 +13,7 @@ ASE CORE BUILD CONFIGURATION
 @usecase     usecase:100051 - resolve module dependencies
 @created     2025-12-15
 @modified    2026-10-19
-@version     00.01.33.00083 [feat]
+@version     00.01.33.00084 [feat]
 
 Copyright (c) Jan Ohlmann. All rights reserved.
 Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -236,6 +236,13 @@ add_library(${PROJECT_NAME} STATIC
     lesen — nicht die Zeilenzahl war der Anlass, sondern diese Kopplung.
     ]]
     include/ase/log/log_quota.hpp
+
+    #[[
+    DIE GEFALTETE WARNUNG (register F1902): eine Zeile je Wechsel einer Zustandsklasse mit letztem Fall, Anzahl
+    gegen Grundgesamtheit und Laufdauer. Eigener Header, weil nur Faltsysteme ihn einbinden; in log.hpp
+    uebersetzte die neue Form jede Einheit des Baums neu.
+    ]]
+    include/ase/log/log_fold.hpp
 
     #[[
     DER LEBENSZYKLUS, am 2026-08-31 im zweiten Schnitt aus log.hpp herausgeloest — nach
