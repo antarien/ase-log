@@ -4,17 +4,17 @@
  * @file        log_standalone.cpp
  * @brief       Logger fuer Programme OHNE ECS: der Edge-Daemon und die TUI
  * @description Zwei Einstiege, die einen fertigen Logger bauen, ohne dass es einen Kernel, eine
- *              Registry oder ein System gibt. Beide spiegeln das Dateiformat von
- *              LogSystem::on_start byteweise, damit kundenseitige Werkzeuge dieselben Zeilen
- *              schreiben wie engine, replica und world.
+ *              Registry oder ein System gibt. Beide schreiben das Dateiformat von
+ *              LogSystem::on_start byteweise gleich, ueber dieselbe Formatierer-Fabrik, damit
+ *              kundenseitige Werkzeuge dieselben Zeilen schreiben wie engine, replica und world.
  *
  * @module      ase-log
  * @layer       1 (Core)
  * @category    process/computation
  * @usecase     usecase:100361 - open the log sinks
  * @created     2026-08-30
- * @modified    2026-10-11
- * @version     00.01.36.00086 [feat]
+ * @modified    2026-12-14
+ * @version     00.01.36.00087 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -51,6 +51,15 @@
  *   sie liegt in internal/log_resource_manager.hpp, weil on_start sie ebenfalls braucht und eine
  *   Funktion im anonymen Namensraum keine Dateigrenze ueberschreitet. Die Rueckruf-Senke der TUI
  *   baut internal::make_callback_sink aus derselben Fabrik.
+ *
+ * DIE DATEI DER TUI SCHREIBT EIN EIGENER THREAD (usecase:101687 - write the log file aside)
+ *
+ *   init_tui_standalone legt ihre Datei-Senke hinter internal::make_deferred_file_sink: der
+ *   Thread, der loggt, legt seine Zeile in die Warteschlange des Managers und kehrt zurueck, der
+ *   Schreibthread des Managers schreibt und leert die Datei. Ein Host, dessen Takt loggt, wartet
+ *   damit nie auf eine stehende Datei (AC-AVT-LOG-0001); eine Fehlerzeile steht auf der Platte,
+ *   wenn ihr Aufruf zurueckkehrt. shutdown schliesst den Schreiber, nachdem er die Warteschlange
+ *   geleert hat.
  */
 
 #include <ase/log/log.hpp>
@@ -65,9 +74,11 @@
 #include <cstdint>
 #include <memory>
 #include <string>
+#include <utility>
 
 namespace ase::log {
 
+using internal::make_deferred_file_sink;
 using internal::make_file_formatter;
 using internal::make_rotating_file_sink;
 using internal::make_tui_callback_formatter;
@@ -92,9 +103,10 @@ using internal::resolve_log_path;
 // ohne ECS-Welt bekommt. WIE eine Senke gebaut wird, sagt die Senken-Fabrik — dieselbe, aus der
 // die rotierende Datei-Senke kommt.
 
-// Standalone server-style logger for non-ECS binaries (edge daemon). Mirrors the LogSystem::on_start
-// file formatter byte-for-byte so customer-side tools log identically to engine/replica/world,
-// but with no capture-ring/CountingSink/HTTP-ring (no /api/logs consumer) and no registry dependency.
+// Standalone server-style logger for non-ECS binaries (edge daemon). It takes the file formatter of
+// LogSystem::on_start from the same factory (internal::make_file_formatter), so customer-side tools
+// log byte for byte like engine/replica/world, but with no capture-ring/CountingSink/HTTP-ring (no
+// /api/logs consumer) and no registry dependency.
 //
 // EIN SCHREIBWEG, WIE BEI JEDEM TIER (Betreiber-Entscheid 2026-08-11): das Logverzeichnis ist das
 // Ziel, der rotierende Datei-Sink der einzige Schreiber, eine Konsole LIEST die Datei per tail. Ein
@@ -171,8 +183,9 @@ void init_server_standalone(const std::string& name, const std::string& label, c
 
 // Standalone logger for a full-screen TUI tool (tools/ase-cli): a plain [LABEL] file sink plus a
 // colored TUI-callback sink (the caller's log pane), and NO stdout console sink, so raw ANSI never
-// corrupts the alternate screen. File formatter and path resolution mirror init_server_standalone
-// byte-for-byte; the callback line matches the tier console line (colored 3-char level).
+// corrupts the alternate screen. Path resolution is the one of init_server_standalone
+// (resolve_log_path), the file formatter its plain form (make_tui_file_formatter); the callback
+// line matches the tier console line (colored 3-char level).
 void init_tui_standalone(const std::string& name, const std::string& label, const std::string& log_file,
                          TuiLogCallback callback, void* user) {
     // Wie in init_server_standalone daneben: ein benannter Zugriff statt vier gleichen.
@@ -185,9 +198,15 @@ void init_tui_standalone(const std::string& name, const std::string& label, cons
         // NO truncate: the rotating sink opens with rotate_on_open, turning the previous run into
         // name.1.log instead of erasing it. Emptying the file first would disable that rotation,
         // because it only fires on a non-empty file.
+        //
+        // The file goes behind the writer thread of the manager: install_logger below flushes at
+        // every level, and with the file sink in the logger itself every log call of the host
+        // waited on the file, 0.040 s against the 0.002 s bound of AC-AVT-LOG-0001 when the file
+        // stood still. The deferred sink takes the line and returns; an error line still returns
+        // only once it is on disk.
         auto file_sink = make_rotating_file_sink(resolve_log_path(log_file));
         file_sink->set_formatter(make_tui_file_formatter(label.c_str()));
-        sinks.add(file_sink);
+        sinks.add(make_deferred_file_sink(std::move(file_sink)));
     }
 
     // Warum der Rueckruf-Formatierer OHNE eigenes Zeilenende gebaut wird, steht bei
@@ -199,11 +218,10 @@ void init_tui_standalone(const std::string& name, const std::string& label, cons
     // in einem CLI-Werkzeug NIE, es gibt keinen Kernel. Die Ablage ist EIN Aufruf: install_logger
     // legt den Logger ab, und kein zweiter store_logger folgt ihm.
     //
-    // DIE FEHLENDE SYMMETRIE ZUM SERVERPFAD IST ABSICHT, KEIN VERSAEUMNIS: der Server braucht
-    // clear_all(), weil er lange laeuft und Teilsysteme neu startet — dort waere ein gehaltener
-    // shared_ptr eine verlaengerte Lebensdauer im Betrieb. Ein CLI-Werkzeug laeuft EINMAL und
-    // endet; das Prozessende IST der Aufraeumweg, und das Betriebssystem gibt alles frei.
-    // Hier ein on_stop nachzutragen ist deshalb nicht moeglich und auch nicht noetig.
+    // KEIN on_stop, UND DOCH EIN AUFRAEUMWEG FUER DEN SCHREIBTHREAD: ein CLI-Werkzeug laeuft EINMAL
+    // und endet, das Betriebssystem gibt den Speicher frei. Der Schreibthread der Datei aber muss
+    // seine Warteschlange vorher leeren: shutdown() schliesst ihn, und hat das Werkzeug shutdown
+    // nie gerufen, schliesst ihn der Destruktor des Managers am Prozessende.
     internal::install_logger(name, sinks, kLogLevelTrace, kLogLevelTrace);
 }
 
@@ -247,12 +265,16 @@ void init(const std::string& name) {
 
 /**
  * @brief Shutdown logger (for CLI tools)
+ *
+ * The deferred file writer of init_tui_standalone closes after the logger: it writes what is still
+ * queued, then releases the file, so a reader of the file sees every line and then its end.
  */
 void shutdown() {
     if (internal::logger_slot()) {
         internal::logger_slot()->flush();
         internal::logger_slot().reset();
     }
+    internal::log_resources().close_deferred_file();
 }
 
 }  // namespace ase::log

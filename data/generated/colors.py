@@ -122,6 +122,12 @@ class C:
     WIZARD_INFO_BLUE_A = "\033[38;2;128;192;255m"  # alpha: info blue border
     WIZARD_AMBER = "\033[38;2;245;158;11m"  # amber: L4 plugin layer color
     CURATOR_AGE_FLAG = "\033[38;2;26;5;5m"  # dark blackish-red: prompt contains minor-indicating terms
+    CATALOG_LAYER_FOUNDATION = "\033[38;2;99;102;241m"  # indigo: L0 foundation, no ECS dependency
+    CATALOG_LAYER_CORE = "\033[38;2;139;92;246m"  # violet: L1 core, ECS, logging, databases
+    CATALOG_LAYER_KERNEL = "\033[38;2;168;85;247m"  # purple: L2 kernel, game loop, module loader
+    CATALOG_LAYER_MODULES = "\033[38;2;6;182;212m"  # cyan: L3 modules, talk through the hub
+    CATALOG_LAYER_PLUGINS = "\033[38;2;245;158;11m"  # amber: L4 plugins, hot-loadable
+    CATALOG_LAYER_SERVERS = "\033[38;2;239;68;68m"  # red: L5 servers, executables
 
     # -- 6. TERMINAL COLORS --
     TERM_RED = "\033[38;2;204;0;0m"
@@ -177,15 +183,15 @@ class C:
     DIFF_INFO_BG = "\033[38;2;0;120;255m"
 
     # -- 9. DOC COMPONENT STATUS (9-state lifecycle) --
-    STATUS_SEED = "\033[38;2;90;90;90m"
-    STATUS_POC = "\033[38;2;139;90;139m"
-    STATUS_INIT = "\033[38;2;106;90;139m"
-    STATUS_CORE = "\033[38;2;184;134;58m"
-    STATUS_FEAT = "\033[38;2;90;122;156m"
-    STATUS_REFINE = "\033[38;2;156;140;74m"
-    STATUS_ALPHA = "\033[38;2;168;74;74m"
-    STATUS_BETA = "\033[38;2;122;90;156m"
-    STATUS_STABLE = "\033[38;2;74;140;106m"
+    STATUS_SEED = "\033[38;2;239;68;68m"
+    STATUS_POC = "\033[38;2;249;115;22m"
+    STATUS_INIT = "\033[38;2;234;179;8m"
+    STATUS_CORE = "\033[38;2;34;197;94m"
+    STATUS_FEAT = "\033[38;2;6;182;212m"
+    STATUS_REFINE = "\033[38;2;139;92;246m"
+    STATUS_ALPHA = "\033[38;2;59;130;246m"
+    STATUS_BETA = "\033[38;2;99;102;241m"
+    STATUS_STABLE = "\033[38;2;16;185;129m"
 
     # -- 10. DOC AGE --
     AGE_HOT = "\033[38;2;74;140;106m"  # < 7 days
@@ -841,6 +847,79 @@ class C:
     FIGURE_SWITCH_GROUND = "\033[38;2;38;198;166m"  # the hexagon of cam.mode while the player camera stands
     FIGURE_RAIL = "\033[38;2;230;237;239m"  # the zoom rail, the comb's leader and the spine
     FIGURE_SOUL_LABEL = "\033[38;2;93;110;115m"  # the word SEELE over the spine's end
+
+    # -- 26. AVT LOADER --
+    AVT_LOADER_BACKDROP_GROUND = "\033[38;2;9;13;7m"  # the ground the loader picture lies on
+    AVT_LOADER_TILE_SURFACE_BASE = "\033[38;2;15;20;11m"  # the face of a tile
+    AVT_LOADER_TILE_SURFACE_READY = "\033[38;2;27;37;18m"  # the face of a tile whose unit is ready
+    AVT_LOADER_TILE_SURFACE_PRELOAD = "\033[38;2;51;39;15m"  # the face of a tile whose unit loads
+    AVT_LOADER_TILE_SURFACE_PENDING = "\033[38;2;12;16;10m"  # the face of a tile whose unit waits
+    AVT_LOADER_TILE_BORDER_READY = "\033[38;2;52;64;31m"  # the edge of a tile whose unit is ready
+    AVT_LOADER_TILE_BORDER_PENDING = "\033[38;2;29;36;26m"  # the edge of a tile whose unit waits
+    AVT_LOADER_TILE_BORDER_PRELOAD = "\033[38;2;232;181;80m"  # the edge of a tile whose unit loads
+    AVT_LOADER_TILE_DOT_READY = "\033[38;2;124;154;74m"  # the state dot of a ready unit
+    AVT_LOADER_TILE_DOT_PRELOAD = "\033[38;2;232;181;80m"  # the state dot of a loading unit
+    AVT_LOADER_TILE_DOT_PENDING = "\033[38;2;74;82;64m"  # the state dot of a waiting unit
+    AVT_LOADER_BRAND_ACCENT = "\033[38;2;79;90;46m"  # the accent of the name of the product
+    AVT_LOADER_PROGRESS_TRACK = "\033[38;2;30;37;21m"  # the trough of the bar
+    AVT_LOADER_PROGRESS_FILL_START = "\033[38;2;110;138;63m"  # the left end of the filled bar
+    AVT_LOADER_PROGRESS_FILL_END = "\033[38;2;232;181;80m"  # the right end of the filled bar
+    AVT_LOADER_SPINNER_LEAD = "\033[38;2;255;226;160m"  # the head of the spinner
+    AVT_LOADER_SPINNER_TRAIL = "\033[38;2;211;154;51m"  # the tail of the spinner
+    AVT_LOADER_ERROR_ACCENT = "\033[38;2;142;59;42m"  # a unit that failed to load
+    AVT_LOADER_SHADER_GLOW_ACCENT = "\033[38;2;224;128;58m"  # the glow of the camp fire
+    AVT_LOADER_TEXT_TITLE = "\033[38;2;235;235;235m"  # the title
+    AVT_LOADER_TEXT_SUBTITLE = "\033[38;2;180;185;162m"  # the line under the title
+    AVT_LOADER_TEXT_META = "\033[38;2;115;122;99m"  # times and versions
+    AVT_LOADER_TEXT_PENDING = "\033[38;2;74;82;64m"  # the words of a waiting tile
+    AVT_LOADER_MATURITY_SEED = "\033[38;2;239;68;68m"  # the badge of a seed
+    AVT_LOADER_MATURITY_POC = "\033[38;2;249;115;22m"  # the badge of a proof of concept
+    AVT_LOADER_MATURITY_INIT = "\033[38;2;234;179;8m"  # the badge of an initial state
+    AVT_LOADER_MATURITY_CORE = "\033[38;2;34;197;94m"  # the badge of a core state
+    AVT_LOADER_MATURITY_FEAT = "\033[38;2;6;182;212m"  # the badge of a feature state
+    AVT_LOADER_MATURITY_REFINE = "\033[38;2;139;92;246m"  # the badge of a refined state
+    AVT_LOADER_MATURITY_ALPHA = "\033[38;2;59;130;246m"  # the badge of an alpha state
+    AVT_LOADER_MATURITY_BETA = "\033[38;2;99;102;241m"  # the badge of a beta state
+    AVT_LOADER_MATURITY_STABLE = "\033[38;2;16;185;129m"  # the badge of a stable state
+
+    # -- 27. AVT WORLD --
+    AVT_STAND_SOIL = "\033[38;2;91;64;48m"  # bare soil of a patch
+    AVT_STAND_SEED = "\033[38;2;156;122;68m"  # seed dots on bare soil, a winged nutlet
+    AVT_STAND_SPROUT = "\033[38;2;139;195;74m"  # cover of a seedling
+    AVT_STAND_GROW = "\033[38;2;76;175;80m"  # cover of a growing stand
+    AVT_STAND_MATURE = "\033[38;2;46;125;50m"  # cover of a mature stand
+    AVT_STAND_WILTED = "\033[38;2;161;136;127m"  # cover of a wilted stand
+    AVT_STAND_DEAD = "\033[38;2;110;101;82m"  # cover of a dead stand
+    AVT_STAND_UNKNOWN = "\033[38;2;158;158;158m"  # cover of a code the view does not know
+    AVT_GROUND_BANK = "\033[38;2;125;106;82m"  # an open bank: loam and gravel without grass
+    AVT_GROUND_BED = "\033[38;2;75;76;69m"  # the bed of a brook: wet gravel
+    AVT_GROUND_SAND = "\033[38;2;194;174;130m"  # sand of the ground mix: pale dry quartz sand
+    AVT_GROUND_ROCK = "\033[38;2;119;116;108m"  # rock of the ground mix: weathered grey stone
+    AVT_GROUND_GRID = "\033[38;2;16;20;12m"  # grid and contour lines on grass and soil
+    AVT_ROCK_GRAVEL = "\033[38;2;138;130;117m"  # class 1 gravel: mixed grey and brown pebbles
+    AVT_ROCK_SAND = "\033[38;2;201;180;138m"  # class 2 clean sand: pale quartz
+    AVT_ROCK_SILTY_SAND = "\033[38;2;168;152;120m"  # class 3 silty sand: sand dulled by fines
+    AVT_ROCK_SILT = "\033[38;2;184;160;122m"  # class 4 silt and loess: buff yellow
+    AVT_ROCK_TILL = "\033[38;2;126;116;102m"  # class 5 glacial till: grey brown, unsorted
+    AVT_ROCK_CLAY = "\033[38;2;110;115;120m"  # class 6 unweathered marine clay: blue grey
+    AVT_ROCK_SHALE = "\033[38;2;78;79;82m"  # class 7 shale: dark grey
+    AVT_ROCK_CRYSTAL = "\033[38;2;156;150;144m"  # class 8 igneous and metamorphic rock: light speckled grey
+    AVT_ROCK_SANDSTONE = "\033[38;2;176;122;82m"  # class 9 sandstone: reddish tan
+    AVT_ROCK_LIMESTONE = "\033[38;2;200;194;178m"  # class 10 limestone and dolomite: pale cream grey
+    AVT_ROCK_KARST = "\033[38;2;189;181;160m"  # class 11 karst limestone: cream grey, weathered warmer
+    AVT_ROCK_FRACTURED = "\033[38;2;133;128;122m"  # class 12 fractured igneous and metamorphic rock: grey
+    AVT_ROCK_BASALT = "\033[38;2;62;61;60m"  # class 13 basalt: near black
+    AVT_ASSET_BARK = "\033[38;2;230;225;211m"  # the white bark of the birch
+    AVT_ASSET_BARK_BASE = "\033[38;2;62;54;48m"  # the dark cracked bark of the stem base
+    AVT_ASSET_WOOD = "\033[38;2;217;189;148m"  # the light birch wood of a cut face
+    AVT_ASSET_MEADOW = "\033[38;2;88;122;52m"  # grass over earth
+    AVT_ASSET_FOREST = "\033[38;2;91;70;50m"  # leaf litter over earth
+    AVT_ASSET_LEAF = "\033[38;2;94;143;50m"  # a fresh birch leaf
+    AVT_ASSET_MALE = "\033[38;2;163;138;76m"  # a male catkin
+    AVT_ASSET_FEMALE = "\033[38;2;125;140;63m"  # a female catkin
+    AVT_ASSET_FRUIT = "\033[38;2;138;106;62m"  # a ripe fruit stand
+    AVT_ASSET_CAP = "\033[38;2;143;154;92m"  # the olive green cap of the death cap
+    AVT_ASSET_MISSING = "\033[38;2;255;0;255m"  # signal colour of a name without a colour of its own
 
     # -- Terminal Shorthand Aliases --
     RED = CONSOLE_TREND_BAD

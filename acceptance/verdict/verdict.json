@@ -1,0 +1,134 @@
+{
+ "build": "/mnt/code/SRC/GITHUB/ase/build/unit-acceptance/tree",
+ "criteria": [
+  {
+   "counter_aborted": true,
+   "counter_broke": true,
+   "counter_detail": "early abort: sample 0.0400201 beyond 0.002 at sample 18 (0.018 s); the run stopped there and did not run to its end",
+   "counter_reached_s": 0.018000001087784767,
+   "counter_reached_samples": 18,
+   "drawn_ranges": 3,
+   "fault": "",
+   "file": "AC-AVT-LOG-0001.json",
+   "id": "AC-AVT-LOG-0001",
+   "nominal_aborted": false,
+   "nominal_detail": "quantile 4.3301e-05 within 0.002; 0 of 600 samples over the bound, excess 0 in all, 95th 7.31e-07",
+   "nominal_measured": 4.330099909566343e-05,
+   "nominal_passed": true,
+   "nominal_reached_s": 0.0,
+   "nominal_reached_samples": 0,
+   "nominal_spread": {
+    "complete": true,
+    "excess_sum": 0.0,
+    "judged": 600,
+    "max": 4.330099909566343e-05,
+    "over": 0,
+    "p50": 5.809999947814504e-07,
+    "p95": 7.310000000870787e-07,
+    "p99": 2.023999968514545e-06,
+    "worst": [
+     [
+      0,
+      4.330099909566343e-05
+     ],
+     [
+      560,
+      4.271999932825565e-05
+     ],
+     [
+      353,
+      6.3520001276629046e-06
+     ],
+     [
+      304,
+      3.5260000004200265e-06
+     ],
+     [
+      596,
+      2.1139999262231868e-06
+     ]
+    ]
+   },
+   "property_detail": "",
+   "property_held": true,
+   "reached": true,
+   "red": false,
+   "source": "",
+   "state": "draft",
+   "statement": "Ein Logaufruf des Loggers aus init_tui_standalone kehrt zurueck, ohne auf seine Logdatei zu warten: steht die Datei still, endet jeder Aufruf einer Info-Zeile trotzdem innerhalb von 2 ms, und nach log::shutdown steht jede Zeile vollstaendig in der Datei."
+  }
+ ],
+ "guard": {
+  "at_unix": 1798014088,
+  "by": "unit_acceptance_guard",
+  "checks_only": [],
+  "foreign": [],
+  "held": [],
+  "state": "foreign_red"
+ },
+ "module": "ase-log",
+ "red": [],
+ "root_commit": "8ed612fe84aa833f6b46e4bd3dba9e61798aed3c",
+ "source": {
+  "head": "8ed612fe84aa833f6b46e4bd3dba9e61798aed3c",
+  "paths": {
+   "adapter/ase-adp-godot/tests/test_godot_host_unitload.cpp": "0bf388871c3b3ce42732be4f8b6daaf59245055e28e241e288986bd77443f30f",
+   "core/ase-ecs/data/system_cadence.json": "35159a90bf47ed5c549bc33bd1e3d34c5ebdb15acd154f1908c27aaa8a1cf9f2",
+   "modules/ase-gis/cmake/gis_headers_17.cmake": "a7af120828149d87979e98b9da7de9b71d181aed924959c6389d1d1fc6f4f677",
+   "modules/ase-gis/cmake/gis_headers_27.cmake": "b5b6f6cbbad6c829da02ee26bf102f1e620a675518c2625db30b099d4be44920",
+   "modules/ase-gis/cmake/gis_sources.cmake": "9b0dca081920cdb56a578f5e5762f88b4fbe7431cf1fd484d3f40b3f8f6c649f",
+   "modules/ase-gis/include/ase/gis/components/tag/gis_qry_cave_ngbr_rls_tag.hpp": "4b5a8a18a6e1fd4af65f4ade6efc7dd3ecb7cbc7277bfe94572a99891aaabe33",
+   "modules/ase-gis/include/ase/gis/components/tag/gis_qry_crdr_rls_tag.hpp": "50a39b10468955de1bee48b2e14761a32bfa1af9d9183282a9ea18b091000211",
+   "modules/ase-gis/include/ase/gis/components/tag/gis_qry_sig_ngbr_rls_tag.hpp": "bde6b91f227a436515cdd09376922e87ce968849a7896bf33d53f3df41fd05c7",
+   "modules/ase-gis/include/ase/gis/gis_cell_module.hpp": "1469c2f6ed1c1a2492be8215f291427689048d42245d38dd14261a976373310a",
+   "modules/ase-gis/include/ase/gis/gis_raster_module.hpp": "f19c523a60466ceaf08347198c016d3d5cbc8c95ffde1dba7e22151195d09277",
+   "modules/ase-gis/include/ase/gis/systems/maintenance/gis_qry_cave_ngbr_rls_sys.hpp": "8673d657171a2300b607458bff1ff81fb37ff67f37bca4b032c1bb27855516d6",
+   "modules/ase-gis/include/ase/gis/systems/maintenance/gis_qry_crdr_rls_sys.hpp": "463f8451b27280f2d2f42d7544d48dfe5b774cfc4ccb72cda7139eec3f9fda96",
+   "modules/ase-gis/include/ase/gis/systems/maintenance/gis_qry_sig_ngbr_rls_sys.hpp": "e39b8c58c568316f12f6969dd423ba7796e7bc597db31ddf9fd5ba4e2aa52bb0",
+   "modules/ase-gis/src/hub/gis_qry_cave_ngbr_hub_wrt_sys.cpp": "d185e4644499387afc1c85213fb905859e2b4e07d2dcb9b3f9e9115ec88e7498",
+   "modules/ase-gis/src/hub/gis_qry_crdr_hub_wrt_sys.cpp": "4a406641a8d406256fe552518e5b277197145dc243392761ab6792829db9774d",
+   "modules/ase-gis/src/hub/gis_qry_sig_ngbr_hub_wrt_sys.cpp": "3bd8e527c7efa17adea8fa1eab9d362096158a203caac7d5664ecf50678751ea",
+   "modules/ase-gis/src/maintenance/gis_cln_sys.cpp": "6352579076ccff7910bd24016f9532f3bb609ab0932c2c790c6fccc8b1f35acf",
+   "modules/ase-gis/src/maintenance/gis_qry_cave_ngbr_rls_sys.cpp": "ec1ccd5690a5d04dd560439a24388356a87a3f06611bd118aecd25fc380d169c",
+   "modules/ase-gis/src/maintenance/gis_qry_crdr_rls_sys.cpp": "e2f583b10b9c561ea57638176da89607be8213b7ee793a883ff36a0dcbff90b3",
+   "modules/ase-gis/src/maintenance/gis_qry_sig_ngbr_rls_sys.cpp": "587bb40d9a67e482089ea3e97c25509dd5c086aab34f7da3178a1c29cf98f470",
+   "modules/ase-gis/src/sync/gis_qry_tern_elev_syn_sys.cpp": "1404b62b01c146a974e68bfa0cdd2044495937c399447fae79b5cbdde7f7dc92",
+   "modules/ase-perception/include/ase/perception/resource/perception_appr_hit_note_resource_manager.hpp": "2918fb91761220553b249875b953759b98e35dfac4f047116c72b06cd6b72239",
+   "modules/ase-perception/src/resource/perception_appr_hit_note_resource_manager.cpp": "a4cf992067c373633403b3a7bce49eef51534f370db27f15c48417f1c01499d2",
+   "modules/ase-perception/src/sync/perception_appr_clr_room_sys.cpp": "63b9751856f06090d6bd0eca51580dd33539977be52647d171aeddc0d3482ec9",
+   "modules/ase-perception/src/sync/perception_appr_shp_hold_sys.cpp": "8aec6fce94139543b9ec9dea6d14e4ad9336e9ab798ca06734e7400d564fcd78",
+   "modules/ase-perception/src/sync/perception_appr_shp_syn_sys.cpp": "fb2dd1916e3a8d4da129de46e3edc395739d884acbe1bf10c44219efbc47dddb",
+   "modules/ase-perception/src/sync/perception_sig_syn_sys.cpp": "0ba85d7277d49edef416d3885b987a8fdee4fec7c3b28a8d59aec45bbfb54f11",
+   "modules/ase-phytomer/src/growth/phytomer_apex_cnt_sys.cpp": "998dacf8b55fd66cb8c9ae822d3c5dc756a0b408f7775a511a7306858e0b5d41",
+   "modules/ase-phytomer/src/light/phytomer_entr_calc_sys.cpp": "6ca1e7617f4e6cbdb2631bff01b7bd692fc3db828fef80389b7115296a85c9f1",
+   "modules/ase-phytomer/src/measure/phytomer_meas_hgt_sys.cpp": "8513cee7a651e052289eaad6657f3eb13b83b72702d1f1f655cc3a4e625d911e",
+   "modules/ase-phytomer/src/season/phytomer_leaf_flsh_sys.cpp": "4866ab2ce6e9bd667878152ac8f85d9548473b01dfa5f3342fc887fa44078ea3",
+   "modules/ase-phytomer/src/season/phytomer_leaf_shrt_sys.cpp": "9d874f9db2a49af3f8bf9c85e91c50559b8862284df870923519b403326d0c2e",
+   "modules/ase-spatial/src/hub/spatial_hub_cell_sys.cpp": "6cf712b7ce693dd72a695652d0d106dd400c07d6a72706a829428e53a9db796b",
+   "modules/ase-spatial/src/hub/spatial_hub_qry_stnd_row_sys.cpp": "336508aec643c780c0acb2d914a35e7826ce4ec186ffad26579602f1f0f1a8ae",
+   "modules/ase-species/tests/test_species_acceptance.cpp": "f20f803528e81df154038a3b28f72f95313246c247ffc3fa578c241d058213e7",
+   "plugins/ase-pl-flora/src/condition/flora_flat_tile_calc_sys.cpp": "ed4964a0da442bac98a6c13ff59f5ebdd42aae0e20fc57223578f61111a47424"
+  },
+  "settled": true,
+  "taken_unix": 1798014041.0719495,
+  "unit": "core/ase-log",
+  "unit_digest": "0e85eb966dbf057a1025b382e097e62a96be125580e7428f5dcec7638694b4d2",
+  "unit_dirty": {
+   "core/ase-log/CMakeLists.txt": "dde8f64e69c167d9cf37267e7dc2cef2e39b6aa2795fc4512218cb1ccc19a22c",
+   "core/ase-log/acceptance/AC-AVT-LOG-0000.json": "bd4198111c2d0a5f3c6de7e1033ed1cc43d6fd64fefb8a5607ee7b4ca32c3a66",
+   "core/ase-log/acceptance/AC-AVT-LOG-0001.json": "0f8d3680432ceffb97703bc08ef6d5670ae45ef19bf5d11d8ef8421591f1e56f",
+   "core/ase-log/acceptance/verdict/consistency.json": "89ecad4a3dfdda40de10d8f56e089535ee80eadca56af2297b661b76216b08f2",
+   "core/ase-log/acceptance/verdict/verdict.json": "a854b80f5d3d8032ce6abc7dbe2c694a20d11fd79b34a88c92006ba435348e3c",
+   "core/ase-log/data/generated/colors.py": "8bbb423b8481b26df8c73e2c57f916dc574aec5cb9707688a8e2b8915a08d8cb",
+   "core/ase-log/include/ase/log/internal/log_resource_manager.hpp": "e7a0948f78518e9ff1cdcd224f0d52961aa9bae0d35ae6e2d61d6c29ce08ae98",
+   "core/ase-log/src/log_capture.cpp": "b5232d284a2501cd9b071318731aa5145b1c216252f15df14f2d616d38c6b532",
+   "core/ase-log/src/log_cat_gen.cpp": "82d7d90eda490e34ee09a8dc8aa0b07854507d5b9b1105e2bc9272f717e55e6c",
+   "core/ase-log/src/log_resource_manager.cpp": "b5044fc6a1e4eb853cb87da09522b9a8a47500ff25435fb0b0416a8152e93c02",
+   "core/ase-log/src/log_standalone.cpp": "740294520c231d07088fee207778a4f60d53966874d08d68742e95a960f0df41",
+   "core/ase-log/tests/CMakeLists.txt": "de5794815b0834695018bcb80cb814f6dfa53b3848e34b929211663b098187f9",
+   "core/ase-log/tests/test_log_acceptance.cpp": "bbea315eadec53d2f936ed9d7b1e63d19ef98463281a33f889d3c89c381d6c13"
+  },
+  "unit_head": "05a859c49735cda5bd7f189855a3dda9cf3f64f6"
+ },
+ "written_unix": 1798014088
+}

@@ -52,8 +52,8 @@
  * @category    ecs/module
  * @usecase     usecase:100361 - open the log sinks
  * @created     2026-08-22
- * @modified    2026-10-11
- * @version     00.01.36.00086 [feat]
+ * @modified    2026-12-16
+ * @version     00.01.36.00088 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -79,16 +79,22 @@
 #include <ase/containers/vector.hpp>
 
 #include <atomic>
+#include <condition_variable>
 #include <cstdint>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 
 // Forward declaration - no need to include the heavy sink headers here. Die Senkentypen selbst
 // stehen ausschliesslich in log_sys.cpp und in der zugehoerigen .cpp; dieser Header nennt sie nur.
 namespace spdlog {
 class logger;
 class formatter;
+namespace details {
+struct log_msg;
+class log_msg_buffer;
+}  // namespace details
 namespace sinks {
 class sink;
 template <typename Mutex>
@@ -100,6 +106,13 @@ namespace ase::log::internal {
 
 class LogResourceManager {
 public:
+    LogResourceManager() = default;
+    LogResourceManager(const LogResourceManager&) = delete;
+    LogResourceManager& operator=(const LogResourceManager&) = delete;
+
+    /** Closes the deferred file writer (close_deferred_file) before any slot is released. */
+    ~LogResourceManager();
+
     /** Der aktive Server-Logger. Nullzeiger, solange keiner aufgebaut ist. */
     [[nodiscard]] spdlog::logger* get_logger() const;
     void store_logger(std::shared_ptr<spdlog::logger> logger);
@@ -113,8 +126,8 @@ public:
      *
      * WARUM ES DIE BEIDEN NEBEN get_logger()/store_logger() GIBT: internal::logger_slot() und
      * internal::client_logger_slot() in log.hpp geben diese Referenz heraus, und ueber sie wird
-     * im Baum auch ZUGEWIESEN. Ein Zeiger oder eine Kopie kann das nicht abbilden — die Zuweisung
-     * liefe ins Leere, und zwar lautlos.
+     * im Baum auch ZUGEWIESEN. Ein Zeiger oder ein zweiter Wert kann das nicht tragen — die
+     * Zuweisung liefe ins Leere, und zwar lautlos.
      *
      * SIE SPERREN NICHT, UND DAS IST KEINE NACHLAESSIGKEIT: eine herausgereichte Referenz kann
      * nicht geschuetzt werden, egal was die Methode tut. Wer den Logger nur LIEST, nimmt
@@ -197,10 +210,33 @@ public:
     void increment_counter();
     [[nodiscard]] uint32_t log_counter() const;
 
+    /**
+     * The deferred file writer behind make_deferred_file_sink (usecase:101687 - write the log file
+     * aside, AC-AVT-LOG-0001).
+     *
+     * open_deferred_file starts one writer thread for the given file sink; an open writer is closed
+     * first, so a process holds at most one. defer_file_line hands one line to the queue and
+     * returns: the writer takes the whole queue, writes it through the file sink outside the lock
+     * and flushes the file after every batch, so a host tick never waits on a file that stands still.
+     * An error line returns only once it is written and flushed: while the writer writes no batch,
+     * the calling thread writes the queue with its line itself (register P0970), and it waits only
+     * for a batch the writer is writing already. A full queue
+     * (kDeferredFileMaxBytes) makes the caller wait and drops no line. close_deferred_file lets the
+     * writer drain the queue, joins it and releases the file sink; log::shutdown, clear_all and the
+     * destructor call it. A line that arrives after the writer has ended goes to the file in its own
+     * call. The writer has its own lock, so the slots above never wait behind the file.
+     */
+    void open_deferred_file(std::shared_ptr<spdlog::sinks::sink> inner);
+    void defer_file_line(const spdlog::details::log_msg& msg);
+    void close_deferred_file();
+
     /** Alles freigeben - aus LogSystem::on_stop, vor der statischen Zerstoerung. */
     void clear_all();
 
 private:
+    /** The loop of the writer thread; it ends on a stop with an empty queue. */
+    void run_deferred_file();
+
     // Direkte Member wie im Template (Section 1), nicht hinter einem Zeiger versteckt: die
     // Forward-Deklarationen oben genuegen, weil shared_ptr keinen vollstaendigen Typ braucht.
     mutable std::mutex mutex_;
@@ -214,6 +250,23 @@ private:
     std::shared_ptr<spdlog::sinks::sink> pending_counting_;
     std::atomic<uint32_t> counter_{0};
     std::atomic<uint64_t> capture_lines_{0};
+
+    // The deferred file writer (open_deferred_file). deferred_wake_ wakes the writer for lines or
+    // the stop; deferred_done_ wakes callers waiting for room or for their error line.
+    std::mutex deferred_mutex_;
+    std::condition_variable deferred_wake_;
+    std::condition_variable deferred_done_;
+    std::shared_ptr<spdlog::sinks::sink> deferred_inner_;
+    ase::containers::Vector<spdlog::details::log_msg_buffer> deferred_pending_;
+    uint64_t deferred_bytes_ = 0;
+    uint64_t deferred_queued_ = 0;
+    uint64_t deferred_written_ = 0;
+    bool deferred_running_ = false;
+    bool deferred_stopping_ = false;
+    // A batch is being written outside the lock, by the writer or by a caller with an error line;
+    // one writes at a time, so the file keeps the order of the queue.
+    bool deferred_writing_ = false;
+    std::thread deferred_writer_;
 };
 
 /**
@@ -241,6 +294,31 @@ private:
  * die driften.
  */
 [[nodiscard]] std::shared_ptr<spdlog::sinks::sink> make_rotating_file_sink(const std::string& path);
+
+/**
+ * Payload bytes the deferred file sink holds for its writer thread. A caller that meets this much
+ * waiting payload waits for the writer to take it and never drops its line, so the bound costs
+ * memory only while the file stands still: 16 MiB hold tens of thousands of lines.
+ */
+inline constexpr uint64_t kDeferredFileMaxBytes = 16u * 1024u * 1024u;
+
+/**
+ * @brief Puts a file sink behind the writer thread of this manager
+ * @param inner The file sink that writes the file (make_rotating_file_sink), its formatter set
+ * @return A callback sink that hands each line to LogResourceManager::defer_file_line, or an empty
+ *         pointer when inner is empty (SinkSet::add discards it)
+ *
+ * The thread that logs hands its line to the queue and returns; the writer writes the queue in
+ * batches through inner and flushes the file after every batch, so a host tick never waits on a
+ * file that stands still (usecase:101687 - write the log file aside, AC-AVT-LOG-0001). An error
+ * line returns from its call only once it is written and flushed, written by the calling thread itself
+ * while the writer writes no batch. No line is dropped: a full queue
+ * (kDeferredFileMaxBytes) makes the caller wait, and log::shutdown drains the queue before inner and
+ * its file are released. The returned sink is a callback sink of the library and no own derivation;
+ * the writer and its queue belong to the manager, which holds one deferred file per process.
+ */
+[[nodiscard]] std::shared_ptr<spdlog::sinks::sink> make_deferred_file_sink(
+    std::shared_ptr<spdlog::sinks::sink> inner);
 
 /**
  * @brief Baut die farbige Konsolensenke fuer ein Programm ohne ECS-Welt
@@ -290,9 +368,9 @@ private:
  * und semantisch gefaerbt in JEDEN Kanal.
  *
  * DAS TIER-DATEIMUSTER UND DAS STANDALONE-DATEIMUSTER SIND BYTEWEISE DASSELBE, und das ist keine
- * Beobachtung, sondern eine ZUSAGE — der Kopf von init_server_standalone sagt "Mirrors the
- * LogSystem::on_start file formatter byte-for-byte so customer-side tools log identically to
- * engine/replica/world". Eine Zusage, die an zwei Stellen unabhaengig nachgebaut wird, ist eine
+ * Beobachtung, sondern eine ZUSAGE — der Kopf von init_server_standalone sagt zu, dass die
+ * Werkzeuge beim Kunden byteweise so loggen wie engine/replica/world mit dem Datei-Formatierer von
+ * LogSystem::on_start. Eine Zusage, die an zwei Stellen unabhaengig nachgebaut wird, ist eine
  * Zusage ohne Halt: nichts meldete, wenn eine der beiden Stellen ein Zeichen anders setzte, und
  * beide Ausgaben saehen fuer sich plausibel aus. Mit EINER Fabrik ist die Zusage eingeloest,
  * statt beschrieben.

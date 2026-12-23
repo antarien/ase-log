@@ -12,8 +12,8 @@ ASE CORE BUILD CONFIGURATION
 @layer       1 (Core)
 @usecase     usecase:100051 - resolve module dependencies
 @created     2025-12-15
-@modified    2026-10-19
-@version     00.01.33.00084 [feat]
+@modified    2026-12-14
+@version     00.01.33.00085 [feat]
 
 Copyright (c) Jan Ohlmann. All rights reserved.
 Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -418,6 +418,11 @@ install(DIRECTORY include/
     DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
 
+#[[
+tests/ carries ase-log-acceptance-test, the acceptance program of core/ase-log/acceptance/ (register P0867,
+usecase:101687 - write the log file aside). The unit hook builds and runs it in its own tree after a write into
+the unit; the EXISTS check is read at configure time, so a new tests/ folder reaches a tree with its next configure.
+]]
 if(ASE_BUILD_TESTS AND EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/tests")
     add_subdirectory(tests)
 endif()

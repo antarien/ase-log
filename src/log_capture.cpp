@@ -15,8 +15,8 @@
  * @category    ecs/module
  * @usecase     usecase:100362 - write a log line
  * @created     2026-08-20
- * @modified    2026-10-11
- * @version     00.01.36.00086 [feat]
+ * @modified    2026-12-14
+ * @version     00.01.36.00087 [feat]
  *
  * Copyright (c) Jan Ohlmann. All rights reserved.
  * Licensed to ANTARES SIMULACAO LTDA. Use is governed by LICENSE.md and PJV.md in this repository.
@@ -52,8 +52,8 @@
  *
  * WARUM SIE IN ase-log LIEGT UND NICHT DORT, WO SIE GEBRAUCHT WIRD
  *
- *   Zwei Aufrufer in ase-ecs (boot_logger.cpp, shutdown_sequence.cpp) hatten je eine EIGENE
- *   Kopie dieses Mechanismus: eine private Senkenklasse, einen gemerkten Senkenvektor, eine
+ *   Zwei Aufrufer in ase-ecs (boot_logger.cpp, shutdown_sequence.cpp) hatten je einen EIGENEN
+ *   Nachbau dieses Mechanismus: eine private Senkenklasse, einen gemerkten Senkenvektor, eine
  *   Abspielschleife. Zweimal dasselbe, in einem Modul, dem weder der Logger noch seine Senken
  *   gehoeren — beide griffen am Logger vorbei und tauschten dessen Senkenvektor von Hand.
  *
@@ -198,8 +198,8 @@ uint32_t capture_entry(uint32_t index, uint8_t& out_level, char* out_text, uint3
         out_text[fits] = '\0';
     }
 
-    // Die VOLLE Laenge, nicht die kopierte: nur so kann ein Aufrufer eine Kappung sehen.
-    // Ein bool haette "passt" und "wurde geschnitten" gleich aussehen lassen.
+    // Die VOLLE Laenge, nicht die in den Puffer geschriebene: nur so sieht ein Aufrufer eine
+    // Kappung. Ein bool haette "passt" und "wurde geschnitten" gleich aussehen lassen.
     return full;
 }
 
@@ -270,7 +270,7 @@ namespace internal {
  *   Drei Regeln treffen diesen Code gleichzeitig, und er braucht von jeder eine Ausnahme:
  *   SPDLOG_DIRECT_FORBIDDEN (die Fabriken nennen die Bibliothek), INHERITANCE_FORBIDDEN_EXCEPT_ECS
  *   (eine Musterflagge IST eine Ableitung von spdlog::custom_flag_formatter) und
- *   PROTOTYPE_PATTERN_FORBIDDEN (deren clone() ist rein virtuell, ohne sie uebersetzt nichts).
+ *   PROTOTYPE_PATTERN_FORBIDDEN (deren Erzeugermethode ist rein virtuell, ohne sie uebersetzt nichts).
  *
  *   Die SCHNITTMENGE der drei namentlichen Ausnahmelisten enthaelt genau zwei Dateien: log_sys.cpp
  *   und diese. log_sys.cpp kaeme mit Flaggen und Fabriken ueber den Trenner des

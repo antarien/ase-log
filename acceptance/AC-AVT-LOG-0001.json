@@ -1,0 +1,54 @@
+{
+    "id": "AC-AVT-LOG-0001",
+    "statement": "Ein Logaufruf des Loggers aus init_tui_standalone kehrt zurueck, ohne auf seine Logdatei zu warten: steht die Datei still, endet jeder Aufruf einer Info-Zeile trotzdem innerhalb von 2 ms, und nach log::shutdown steht jede Zeile vollstaendig in der Datei.",
+    "origin": "Betreiberansage 2026-12-13 14:23: nirgendwo ruckelt etwas, die Engine laeuft wie eine professionelle Game Engine. Gemessen im Lauf 1797224516 von ase-adp-godot-acceptance-test: ein Hosttakt stand 198 ms nach seiner letzten Logzeile, bei 28 ms auf einem Kern (Register P0867). Design: ARCH_ASE_LOG; PLAN_ASE_TICK T.7.",
+    "usecase": "usecase:101687 - write the log file aside",
+    "state": "draft",
+    "phase": "red_first",
+    "plan": "PLAN_ASE_TICK T.7",
+    "scenario": "file_stalled",
+    "given": "ein Logger aus init_tui_standalone, dessen Logdatei eine benannte Pipe mit einer Seite Puffer ist, die ihr Leser erst nach stall_ms leert",
+    "when": "lines Info-Zeilen zu je line_bytes Zeichen geloggt werden",
+    "then": "jeder Aufruf endet innerhalb von 2 ms, und nach log::shutdown hat der Leser jede Zeile erhalten",
+    "params": {
+        "lines": 600.0,
+        "line_bytes": 160.0,
+        "stall_ms": 40.0,
+        "error_every": 0.0
+    },
+    "ranges": {
+        "lines": [
+            200.0,
+            2000.0
+        ],
+        "line_bytes": [
+            60.0,
+            400.0
+        ],
+        "stall_ms": [
+            10.0,
+            80.0
+        ]
+    },
+    "counter": {
+        "error_every": 1.0
+    },
+    "measure": {
+        "kind": "percentile",
+        "signal": "call_s",
+        "bound": 0.002,
+        "from_s": 0.0,
+        "quantile": 1.0
+    },
+    "basis": "call_s ist die Wandzeit jedes Logaufrufs, gemessen um den Aufruf herum; eine Zeile, die nach log::shutdown nicht in der Datei steht, zaehlt als ein Aufruf von 1 s. Die Grenze 2 ms ist ein Achtel des Bildbudgets von 16.7 ms: ein Aufruf, der auf die Datei wartet, wartet die ganze stall_ms von mindestens 10 ms. Der Gegentest loggt jede Zeile auf der Stufe error, und eine Fehlerzeile wartet, bis sie in der Datei steht; er muss rot werden.",
+    "sources": {
+        "params.lines": "600 Zeilen zu 160 Zeichen sind 96000 Byte, das 23fache der einen Seite Puffer der Pipe (F_SETPIPE_SZ 4096)",
+        "ranges.lines": "200 Zeilen zu 60 Zeichen sind 12000 Byte, mehr als die eine Seite Puffer; 2000 Zeilen sind die Groessenordnung eines Laufs von ase-adp-godot-acceptance-test je Sekunde (35812 Zeilen in 28 s, Lauf 1797224516)",
+        "params.line_bytes": "160 Zeichen: die Laenge einer Hostzeile mit Zeitstempel, Stufe, Herkunft und System (Lauf 1797224516)",
+        "ranges.line_bytes": "60 bis 400 Zeichen: kurze Systemzeile bis lange Zeile der teuersten Systeme eines Durchgangs",
+        "params.stall_ms": "40 ms: zwischen den 58 ms und 198 ms, die ein Hosttakt im Lauf 1797224516 auf die Platte wartete, und dem Bildbudget",
+        "ranges.stall_ms": "10 ms bis 80 ms: jede Wartezeit ueber dem Fuenffachen der Grenze",
+        "counter.error_every": "Gegentest: eine Fehlerzeile steht in der Datei, wenn ihr Aufruf zurueckkehrt (Register P0867), und wartet damit auf die Datei wie eine Senke, die in den Aufruf schreibt",
+        "measure.bound": "2 ms, ein Achtel des Bildbudgets 16.7 ms (view.frame_budget_ms des Vivariums); measured: das Formatieren und Uebergeben einer Zeile dauert Mikrosekunden, ein Warten auf die Datei die ganze stall_ms von mindestens 10 ms"
+    }
+}
